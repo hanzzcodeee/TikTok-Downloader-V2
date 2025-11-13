@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Downloader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #1a1625;
+    --bg-secondary: #241d34;
+    --card-bg: rgba(36, 29, 52, 0.7);
+    --card-border: rgba(139, 92, 246, 0.15);
+    --accent-gradient: linear-gradient(90deg, #ec4899, #a855f7, #6366f1);
+    --text-primary: #f8f8fc;
+    --text-secondary: #b4b4c8;
+    --text-muted: #7c7c94;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', -apple-system, sans-serif;
+    background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+.container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+}
+
+.notification {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    padding: 16px 24px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+    max-width: 90%;
+    width: auto;
+    opacity: 0;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.notification.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.notification-success {
+    background: rgba(16, 185, 129, 0.9);
+    color: white;
+}
+
+.notification-error {
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+}
+
+.notification-info {
+    background: rgba(59, 130, 246, 0.9);
+    color: white;
+}
+
+.notification i {
+    font-size: 1.2rem;
+}
+
+.header {
+    background: var(--card-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-align: center;
+    margin-bottom: 16px;
+    border: 1px solid var(--card-border);
+    animation: fadeInDown 0.5s ease;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.main-title {
+    font-size: 2rem;
+    font-weight: 700;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    line-height: 1.2;
+}
+
+.main-title i {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 2rem;
+}
+
+.subtitle {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    font-weight: 400;
+}
+
+.main-content {
+    animation: fadeInUp 0.5s ease 0.15s backwards;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.input-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+#urlInput {
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--card-border);
+    background: rgba(26, 22, 37, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.25s ease;
+}
+
+#urlInput::placeholder {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+#urlInput:focus {
+    outline: none;
+    border-color: rgba(168, 85, 247, 0.5);
+    background: rgba(26, 22, 37, 0.95);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.btn {
+    width: 100%;
+    padding: 15px 28px;
+    border-radius: 14px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-primary {
+    background: var(--accent-gradient);
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    box-shadow: 0 6px 20px rgba(236, 72, 153, 0.25);
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn:disabled {
+    background: rgba(80, 70, 100, 0.5);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+    color: var(--text-muted);
+}
+
+.loading-section {
+    text-align: center;
+    padding: 22px;
+    background: var(--card-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 14px;
+    margin-bottom: 16px;
+    border: 1px solid var(--card-border);
+    animation: slideIn 0.4s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.spinner {
+    border: 3px solid rgba(80, 70, 100, 0.3);
+    border-top: 3px solid #ec4899;
+    border-right: 3px solid #a855f7;
+    border-bottom: 3px solid #6366f1;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.message-section {
+    padding: 14px 18px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s ease;
+}
+
+.message-section.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.message-text {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.message-error {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.message-success {
+    background: rgba(34, 197, 94, 0.12);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.3);
+}
+
+.message-info {
+    background: rgba(59, 130, 246, 0.12);
+    color: #93c5fd;
+    border-color: rgba(59, 130, 246, 0.3);
+}
+
+.features {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 16px 0 24px;
+}
+
+.feature-item {
+    background: var(--card-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.25s ease;
+}
+
+.feature-item:hover {
+    transform: translateX(4px);
+    border-color: rgba(139, 92, 246, 0.3);
+}
+
+.feature-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    background: var(--accent-gradient);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: white;
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+}
+
+.feature-content {
+    flex: 1;
+}
+
+.feature-item h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+}
+
+.feature-item p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.how-to-use {
+    margin: 24px 0;
+}
+
+.how-to-use h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+}
+
+.steps {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.steps li {
+    background: var(--card-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.25s ease;
+}
+
+.steps li:hover {
+    border-color: rgba(139, 92, 246, 0.3);
+}
+
+.step-number {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    background: linear-gradient(135deg, #10b981, #14b8a6);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+    font-size: 1rem;
+    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+}
+
+.step-text {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--card-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.25s ease;
+    margin-bottom: 16px;
+    animation: fadeInDown 0.5s ease;
+}
+
+.back-button:hover {
+    transform: translateX(-3px);
+    border-color: rgba(139, 92, 246, 0.3);
+    color: var(--text-primary);
+}
+
+.video-info-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 16px;
+    animation: fadeInUp 0.5s ease 0.1s backwards;
+}
+
+.video-header {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.video-thumbnail {
+    width: 90px;
+    height: 90px;
+    min-width: 90px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid rgba(139, 92, 246, 0.2);
+}
+
+.video-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.video-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.video-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.video-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.video-meta i {
+    font-size: 0.75rem;
+}
+
+.author-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: rgba(26, 22, 37, 0.5);
+    border-radius: 12px;
+    margin-bottom: 14px;
+}
+
+.author-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid rgba(139, 92, 246, 0.3);
+}
+
+.author-details h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.author-details p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.video-stats {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 10px;
+    background: rgba(26, 22, 37, 0.5);
+    border-radius: 10px;
+    transition: all 0.25s ease;
+}
+
+.stat-item:hover {
+    background: rgba(26, 22, 37, 0.7);
+    transform: translateY(-2px);
+}
+
+.stat-item i {
+    font-size: 1.2rem;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.stat-item:nth-child(1) i {
+    color: #6366f1;
+}
+
+.stat-item:nth-child(2) i {
+    color: #ec4899;
+}
+
+.stat-item:nth-child(3) i {
+    color: #14b8a6;
+}
+
+.stat-item:nth-child(4) i {
+    color: #f59e0b;
+}
+
+.stat-item:nth-child(5) i {
+    color: #10b981;
+}
+
+.stat-item:nth-child(6) i {
+    color: #8b5cf6;
+}
+
+.stat-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: 2px;
+}
+
+.stat-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.download-section {
+    animation: fadeInUp 0.5s ease 0.2s backwards;
+}
+
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-title i {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.download-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.download-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.25s ease;
+}
+
+.download-card:hover {
+    border-color: rgba(139, 92, 246, 0.3);
+    transform: translateY(-2px);
+}
+
+.download-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.download-type {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    width: 100%;
+}
+
+.download-type i {
+    color: #a855f7;
+    font-size: 0.9rem;
+}
+
+.quality-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: linear-gradient(135deg, #10b981, #14b8a6);
+    color: white;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+}
+
+.download-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
+    width: 100%;
+}
+
+.download-hint {
+    font-size: 0.75rem;
+    color: rgba(251, 191, 36, 0.8);
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    justify-content: center;
+    width: 100%;
+}
+
+.download-hint i {
+    font-size: 0.7rem;
+}
+
+.download-btn {
+    padding: 10px 20px;
+    background: var(--accent-gradient);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+}
+
+.download-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35);
+}
+
+.music-section {
+    margin-top: 16px;
+    animation: fadeInUp 0.5s ease 0.3s backwards;
+}
+
+.music-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.25s ease;
+}
+
+.music-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(139, 92, 246, 0.3);
+}
+
+.music-cover {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid rgba(139, 92, 246, 0.3);
+}
+
+.music-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+}
+
+.music-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: 100%;
+}
+
+.music-author {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    justify-content: center;
+    width: 100%;
+}
+
+.music-author i {
+    font-size: 0.7rem;
+    color: #ec4899;
+}
+
+.music-desc {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+    width: 100%;
+}
+
+.music-download-btn {
+    padding: 10px 18px;
+    background: var(--accent-gradient);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+}
+
+.music-download-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35);
+}
+
+.error-section {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--card-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    animation: fadeInUp 0.5s ease;
+}
+
+.error-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+}
+
+.error-section h2 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+.error-section p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+}
+
+.image-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+    will-change: transform;
+}
+
+.image-item {
+    position: relative;
+    aspect-ratio: 3/4;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(26, 22, 37, 0.5);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    will-change: transform;
+}
+
+.image-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+}
+
+.image-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+.image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    opacity: 0;
+    transition: all 0.25s ease;
+}
+
+.image-item:hover .image-overlay {
+    opacity: 1;
+}
+
+.image-download-btn,
+.image-preview-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    font-size: 1rem;
+}
+
+.image-preview-btn {
+    background: linear-gradient(135deg, #10b981, #14b8a6);
+}
+
+.image-download-btn:hover,
+.image-preview-btn:hover {
+    transform: scale(1.1);
+}
+
+.image-number {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+}
+
+.btn-download-all {
+    width: 100%;
+    padding: 14px 28px;
+    background: var(--accent-gradient);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 6px 20px rgba(236, 72, 153, 0.25);
+    font-family: 'Poppins', sans-serif;
+}
+
+.btn-download-all:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35);
+}
+
+.footer {
+    text-align: center;
+    padding: 20px 0 24px;
+    margin-top: 32px;
+    border-top: 1px solid rgba(139, 92, 246, 0.1);
+}
+
+.footer p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.footer i {
+    color: #ec4899;
+}
+
+@media (max-width: 640px) {
+    .container {
+        padding: 14px;
+    }
+
+    .header {
+        padding: 30px 24px;
+        border-radius: 18px;
+    }
+
+    .main-title {
+        font-size: 1.75rem;
+    }
+
+    .main-title i {
+        font-size: 1.75rem;
+    }
+
+    .subtitle {
+        font-size: 0.88rem;
+    }
+
+    #urlInput {
+        font-size: 0.88rem;
+        padding: 14px 16px;
+    }
+
+    .btn-primary {
+        font-size: 0.9rem;
+    }
+
+    .feature-item {
+        padding: 16px;
+    }
+
+    .feature-icon {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        font-size: 1.25rem;
+    }
+
+    .video-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .video-thumbnail {
+        width: 120px;
+        height: 120px;
+    }
+    .video-stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .download-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    .download-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .music-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+    .music-info {
+        gap: 6px;
+    }
+    .music-download-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .image-gallery {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 8px;
+    }
+}
+
+@media (min-width: 768px) {
+    .input-section {
+        flex-direction: row;
+    }
+
+    .btn-primary {
+        width: auto;
+        min-width: 170px;
+    }
+    
+    .video-stats {
+        grid-template-columns: repeat(6, 1fr);
+    }
+}
+
+#homePage, #resultPage {
+    display: none;
+}
+
+#homePage.active, #resultPage.active {
+    display: block;
+}
+    </style>
+</head>
+<body>
+    <div id="homePage" class="active">
+        <div class="container">
+            <header class="header">
+                <h1 class="main-title">
+                    <i class="fab fa-tiktok"></i>
+                    TikTok Downloader
+                </h1>
+                <p class="subtitle">Download video TikTok tanpa watermark dengan mudah dan cepat</p>
+            </header>
+
+            <main class="main-content">
+                <div class="input-section">
+                    <input type="text" id="urlInput" placeholder="Masukkan URL (https://vt.tiktok.com/xxxx)">
+                    <button class="btn btn-primary" id="downloadBtn">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                </div>
+
+                <div id="loadingSection" class="loading-section" style="display: none;">
+                    <div class="spinner"></div>
+                    <p class="loading-text">Mengambil data video...</p>
+                </div>
+
+                <div id="messageSection" class="message-section" style="display: none;">
+                    <p id="messageText" class="message-text"></p>
+                </div>
+            </main>
+
+            <section class="features">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Cepat &amp; Mudah</h3>
+                        <p>Download video TikTok dalam hitungan detik tanpa ribet</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Tanpa Watermark</h3>
+                        <p>Dapatkan video berkualitas HD tanpa logo TikTok</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Gratis Selamanya</h3>
+                        <p>Tidak perlu registrasi atau biaya apapun</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="how-to-use">
+                <h2>Cara Menggunakan</h2>
+                <ol class="steps">
+                    <li>
+                        <span class="step-number">1</span>
+                        <span class="step-text">Buka aplikasi TikTok dan pilih video yang ingin didownload</span>
+                    </li>
+                    <li>
+                        <span class="step-number">2</span>
+                        <span class="step-text">Tap tombol "Share" dan pilih "Copy Link"</span>
+                    </li>
+                    <li>
+                        <span class="step-number">3</span>
+                        <span class="step-text">Paste link di atas dan klik tombol "Download"</span>
+                    </li>
+                </ol>
+            </section>
+
+            <footer class="footer">
+                <p>Created by Hanz</p>
+            </footer>
+        </div>
+    </div>
+
+    <div id="resultPage">
+        <div class="container">
+            <a href="#" class="back-button" id="backButton">
+                <i class="fas fa-arrow-left"></i>
+                <span>Kembali</span>
+            </a>
+
+            <div id="videoInfoCard" class="video-info-card">
+            </div>
+
+            <div id="downloadSection" class="download-section">
+            </div>
+
+            <div id="musicSection" class="music-section" style="display: none;">
+            </div>
+
+            <div id="errorSection" class="error-section" style="display: none;">
+                <div class="error-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h2>Data Tidak Ditemukan</h2>
+                <p>Silakan kembali ke halaman utama dan coba lagi</p>
+                <a href="#" class="btn btn-primary" id="homeButton">
+                    <i class="fas fa-home"></i> Kembali ke Beranda
+                </a>
+            </div>
+
+            <footer class="footer">
+                <p>Created by Hanz</p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+function showPage(pageId) {
+    document.getElementById('homePage').classList.remove('active');
+    document.getElementById('resultPage').classList.remove('active');
+    document.getElementById(pageId).classList.add('active');
+    
+    if (pageId === 'homePage') {
+        document.getElementById('urlInput').value = '';
+        hideMessage();
+    }
+}
+
+function formatNumber(num) {
+    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+    return num;
+}
+
+function formatFileSize(bytes) {
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    if (bytes >= 1024) return (bytes / 1024).toFixed(2) + ' KB';
+    return bytes + ' B';
+}
+
+function formatDate(timestamp) {
+    const date = new Date(timestamp * 1000);
+    const options = { day: 'numeric', month: 'long', year: 'numeric' };
+    return date.toLocaleDateString('id-ID', options);
+}
+
+function showNotification(message, type = 'info') {
+    const existingNotification = document.querySelector('.notification');
+    if (existingNotification) {
+        existingNotification.remove();
+    }
+    
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.classList.add('show');
+    }, 10);
+    
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 300);
+    }, 3000);
+}
+
+function sanitizeFilename(filename) {
+    return filename.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+}
+
+async function downloadFile(url, filename, event) {
+    event.preventDefault();
+    
+    try {
+        showNotification('Memulai download...', 'info');
+        
+        const response = await fetch(url);
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = filename;
+        link.style.display = 'none';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        URL.revokeObjectURL(blobUrl);
+        
+        showNotification('Download berhasil!', 'success');
+    } catch (error) {
+        console.error('Download error:', error);
+        showNotification('Gagal mendownload file', 'error');
+    }
+}
+
+function downloadVideo(url, filename, event) {
+    downloadFile(url, filename, event);
+}
+
+function downloadAudio(url, filename, event) {
+    downloadFile(url, filename, event);
+}
+
+function downloadSingleImage(url, index, event) {
+    const filename = `tiktok-foto-${index}.jpg`;
+    downloadFile(url, filename, event);
+}
+
+function downloadAllImages(event) {
+    event.preventDefault();
+    const data = JSON.parse(sessionStorage.getItem('tiktokData'));
+    if (!data || !data.images) return;
+    
+    showNotification(`Mendownload ${data.images.length} foto...`, 'info');
+    
+    data.images.forEach((img, index) => {
+        setTimeout(() => {
+            downloadFile(img, `tiktok-foto-${index + 1}.jpg`, event);
+        }, index * 500);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const elements = {
+        downloadBtn: document.getElementById('downloadBtn'),
+        urlInput: document.getElementById('urlInput'),
+        loadingSection: document.getElementById('loadingSection'),
+        messageSection: document.getElementById('messageSection'),
+        messageText: document.getElementById('messageText'),
+        backButton: document.getElementById('backButton'),
+        homeButton: document.getElementById('homeButton')
+    };
+
+    elements.backButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        showPage('homePage');
+    });
+
+    elements.homeButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        showPage('homePage');
+    });
+
+    elements.downloadBtn.addEventListener('click', handleDownload);
+    elements.urlInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleDownload();
+    });
+
+    async function handleDownload() {
+        const url = elements.urlInput.value.trim();
+
+        if (!url) {
+            showMessage('Silakan masukkan link TikTok terlebih dahulu', 'error');
+            return;
+        }
+
+        if (!isValidUrl(url)) {
+            showMessage('Link tidak valid. Pastikan link dari TikTok', 'error');
+            return;
+        }
+
+        if (!url.includes('tiktok.com')) {
+            showMessage('Link harus dari TikTok', 'error');
+            return;
+        }
+
+        hideMessage();
+        setLoadingState(true);
+
+        try {
+            const encodedUrl = encodeURIComponent(url);
+            const apiUrl = `https://api.zenzxz.my.id/api/downloader/tiktok?url=${encodedUrl}`;
+            
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+
+            if (data.success && data.data) {
+                sessionStorage.setItem('tiktokData', JSON.stringify(data.data));
+                
+                showNotification('Berhasil, mengalihkan ke halaman download', 'success');
+                
+                setTimeout(() => {
+                    displayResultPage(data.data);
+                    showPage('resultPage');
+                }, 1000);
+            } else {
+                showMessage(data.error || 'Gagal mengambil data. Pastikan link valid dan coba lagi', 'error');
+            }
+        } catch (error) {
+            console.error('Fetch Error:', error);
+            showMessage('Terjadi kesalahan. Pastikan koneksi internet stabil dan coba lagi', 'error');
+        } finally {
+            setLoadingState(false);
+        }
+    }
+
+    function isValidUrl(str) {
+        try {
+            new URL(str);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    function setLoadingState(isLoading) {
+        elements.loadingSection.style.display = isLoading ? 'block' : 'none';
+        elements.downloadBtn.disabled = isLoading;
+        
+        if (isLoading) {
+            elements.downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+        } else {
+            elements.downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download';
+        }
+    }
+
+    function showMessage(msg, type = 'info') {
+        elements.messageText.textContent = msg;
+        elements.messageSection.className = `message-section message-${type}`;
+        elements.messageSection.style.display = 'block';
+        
+        setTimeout(() => {
+            elements.messageSection.classList.add('show');
+        }, 10);
+    }
+
+    function hideMessage() {
+        elements.messageSection.classList.remove('show');
+        setTimeout(() => {
+            elements.messageSection.style.display = 'none';
+        }, 300);
+    }
+
+    function displayResultPage(data) {
+        const videoInfoCard = document.getElementById('videoInfoCard');
+        const downloadSection = document.getElementById('downloadSection');
+        const musicSection = document.getElementById('musicSection');
+        const errorSection = document.getElementById('errorSection');
+
+        if (!data) {
+            errorSection.style.display = 'block';
+            return;
+        }
+
+        const isImages = data.images && data.images.length > 0;
+        const safeAuthorName = sanitizeFilename(data.author.nickname);
+        const safeTitle = sanitizeFilename(data.title.substring(0, 30));
+
+        videoInfoCard.innerHTML = `
+            <div class="video-header">
+                <img src="${data.cover}" alt="Thumbnail" class="video-thumbnail" onerror="this.src='https://via.placeholder.com/90'">
+                <div class="video-details">
+                    <h2 class="video-title">${data.title}</h2>
+                    <div class="video-meta">
+                        ${isImages ? `<span><i class="fas fa-images"></i> ${data.images.length} Foto</span>` : `<span><i class="fas fa-clock"></i> ${data.duration}s</span>`}
+                        <span><i class="fas fa-calendar"></i> ${formatDate(data.create_time)}</span>
+                        <span><i class="fas fa-map-marker-alt"></i> ${data.region}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="author-info">
+                <img src="${data.author.avatar}" alt="${data.author.nickname}" class="author-avatar" onerror="this.src='https://via.placeholder.com/40'">
+                <div class="author-details">
+                    <h3>${data.author.nickname}</h3>
+                    <p>@${data.author.unique_id}</p>
+                </div>
+            </div>
+
+            <div class="video-stats">
+                <div class="stat-item">
+                    <i class="fas fa-play"></i>
+                    <span class="stat-value">${formatNumber(data.play_count)}</span>
+                    <span class="stat-label">Views</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-heart"></i>
+                    <span class="stat-value">${formatNumber(data.digg_count)}</span>
+                    <span class="stat-label">Likes</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-comment"></i>
+                    <span class="stat-value">${formatNumber(data.comment_count)}</span>
+                    <span class="stat-label">Comments</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-share"></i>
+                    <span class="stat-value">${formatNumber(data.share_count)}</span>
+                    <span class="stat-label">Shares</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-download"></i>
+                    <span class="stat-value">${formatNumber(data.download_count || 0)}</span>
+                    <span class="stat-label">Download</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-star"></i>
+                    <span class="stat-value">${formatNumber(data.collect_count || 0)}</span>
+                    <span class="stat-label">Collect</span>
+                </div>
+            </div>
+        `;
+
+        if (isImages) {
+            downloadSection.innerHTML = `
+                <h2 class="section-title">
+                    <i class="fas fa-images"></i>
+                    Download Foto (${data.images.length} Foto)
+                </h2>
+                <div class="image-gallery">
+                    ${data.images.map((img, index) => `
+                        <div class="image-item">
+                            <img src="${img}" alt="Foto ${index + 1}" loading="lazy" decoding="async">
+                            <div class="image-overlay">
+                                <button onclick="downloadSingleImage('${img}', ${index + 1}, event)" class="image-download-btn" title="Download foto">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                            <div class="image-number">${index + 1}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                <button class="btn btn-download-all" onclick="downloadAllImages(event)">
+                    <i class="fas fa-download"></i> Download Semua Foto
+                </button>
+            `;
+        } else {
+            downloadSection.innerHTML = `
+                <h2 class="section-title">
+                    <i class="fas fa-download"></i>
+                    Pilih Kualitas Download
+                </h2>
+                <div class="download-options">
+                    <div class="download-card">
+                        <div class="download-info">
+                            <div class="download-type">
+                                <i class="fas fa-video"></i>
+                                Video HD
+                                <span class="quality-badge">HD</span>
+                            </div>
+                            <div class="download-desc">Tanpa watermark • ${formatFileSize(data.hd_size)}</div>
+                        </div>
+                        <button onclick="downloadVideo('${data.hdplay}', '${safeAuthorName}_${safeTitle}_hd.mp4', event)" class="download-btn">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+
+                    <div class="download-card">
+                        <div class="download-info">
+                            <div class="download-type">
+                                <i class="fas fa-video"></i>
+                                Video Standard
+                                <span class="quality-badge">No WM</span>
+                            </div>
+                            <div class="download-desc">Tanpa watermark • ${formatFileSize(data.size)}</div>
+                        </div>
+                        <button onclick="downloadVideo('${data.play}', '${safeAuthorName}_${safeTitle}_nowm.mp4', event)" class="download-btn">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+
+                    <div class="download-card">
+                        <div class="download-info">
+                            <div class="download-type">
+                                <i class="fas fa-video"></i>
+                                Video Watermark
+                                <span class="quality-badge">Yes WM</span>
+                            </div>
+                            <div class="download-desc">Dengan watermark • ${formatFileSize(data.wm_size)}</div>
+                        </div>
+                        <button onclick="downloadVideo('${data.wmplay}', '${safeAuthorName}_${safeTitle}_wm.mp4', event)" class="download-btn">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (data.music) {
+            musicSection.style.display = 'block';
+            musicSection.innerHTML = `
+                <h2 class="section-title">
+                    <i class="fas fa-music"></i>
+                    Download Audio
+                </h2>
+                <div class="download-options">
+                    <div class="download-card">
+                        <div class="download-info">
+                            <div class="download-type">
+                                <i class="fas fa-music"></i>
+                                Audio Video
+                                <span class="quality-badge">HQ</span>
+                            </div>
+                            <div class="download-desc">Audio yang digunakan dalam video</div>
+                        </div>
+                        <button onclick="downloadAudio('${data.music}', '${safeAuthorName}_${safeTitle}_audio.mp3', event)" class="download-btn">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            if (data.music_info) {
+                musicSection.innerHTML += `
+                    <div class="music-card" style="margin-top: 16px;">
+                        <img src="${data.music_info.cover}" alt="Cover Audio" class="music-cover" onerror="this.src='https://via.placeholder.com/60'">
+                        <div class="music-info">
+                            <div class="music-title">${data.music_info.title || 'Audio Original'}</div>
+                            ${data.music_info.author ? `
+                                <div class="music-author">
+                                    <i class="fas fa-user"></i>
+                                    <span>${data.music_info.author}</span>
+                                </div>
+                            ` : ''}
+                            <div class="music-desc">Audio original</div>
+                        </div>
+                        <button onclick="downloadAudio('${data.music_info.play}', '${safeAuthorName}_${safeTitle}_original.mp3', event)" class="download-btn">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        elements.urlInput.focus();
+    }
+
+    elements.urlInput.focus();
+});
+    </script>
+</body>
+</html>
